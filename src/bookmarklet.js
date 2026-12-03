@@ -1,15 +1,11 @@
 (async () => {
-  // Filled in by the Wrapped page when it builds the bookmark / Shortcut code.
-  const APP = '__APP_URL__', MODE = '__MODE__';   // MODE: 'bookmarklet' (PC, Android) or 'shortcut' (iPhone Shortcuts)
-  const isShortcut = MODE === 'shortcut' && typeof completion === 'function';
+  // Filled in by the Wrapped page when it builds the bookmark code.
+  const APP = '__APP_URL__';
 
-  let box = null, msg = null;
-  if (!isShortcut) {
-    box = document.createElement('div');
-    box.style.cssText = 'position:fixed;z-index:2147483647;left:50%;top:20px;transform:translateX(-50%);max-width:92vw;width:420px;background:#0a0a0a;color:#fff;font:16px/1.4 system-ui,sans-serif;padding:18px 20px;border-radius:14px;border:3px solid #e4002b;box-shadow:0 10px 40px rgba(0,0,0,.5)';
-    msg = document.createElement('div'); box.append(msg); document.body.append(box);
-  }
-  const say = (t) => { if (msg) msg.textContent = t; };
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;z-index:2147483647;left:50%;top:20px;transform:translateX(-50%);max-width:92vw;width:420px;background:#0a0a0a;color:#fff;font:16px/1.4 system-ui,sans-serif;padding:18px 20px;border-radius:14px;border:3px solid #e4002b;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+  const msg = document.createElement('div'); box.append(msg); document.body.append(box);
+  const say = (t) => { msg.textContent = t; };
   const btn = (label, bg) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'margin:12px 8px 0 0;padding:10px 16px;border-radius:8px;border:0;background:' + bg + ';color:#fff;font-weight:700;cursor:pointer'; box.append(b); return b; };
   const b64url = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 
@@ -58,7 +54,6 @@
       }
     } catch (e) { /* keep uncompressed */ }
     const url = APP + '#d=' + payload;
-    if (isShortcut) { completion(url); return; }
     say('Ferdig! ' + w.length + ' økter er klare.');
     btn('Åpne min Wrapped', '#e4002b').onclick = () => { location.href = url; };
     const copy = btn('Kopier data', '#333');
@@ -68,7 +63,6 @@
     };
     btn('Lukk', '#222').onclick = () => box.remove();
   } catch (e) {
-    if (isShortcut) { completion(APP + '#e=' + encodeURIComponent(e.message)); return; }
     say(e.message);
     btn('Lukk', '#222').onclick = () => box.remove();
   }

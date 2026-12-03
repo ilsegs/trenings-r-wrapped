@@ -57,7 +57,7 @@ footer{color:var(--grey);font-size:13px;margin-top:40px}
     <h2>1. Hent dataene dine</h2>
     <div class="tabs" role="tablist">
       <button class="tab" data-tab="pc" role="tab">💻 PC</button>
-      <button class="tab" data-tab="mobile" role="tab">📱 Mobil (iPhone og Android)</button>
+      <button class="tab" data-tab="mobile" role="tab">📱 Mobil (Chrome)</button>
     </div>
     <div class="pane" data-pane="pc">
       <ol>
@@ -67,29 +67,19 @@ footer{color:var(--grey);font-size:13px;margin-top:40px}
       </ol>
     </div>
     <div class="pane" data-pane="mobile">
+      <p class="small"><b>Bruk Chrome</b>, også på iPhone. Safari på iPhone stopper bokmerket.</p>
       <ol>
         <li><button class="ghost" id="copy-bm">Kopier bokmerke-koden</button></li>
-        <li>Lagre et bokmerke for en hvilken som helst side, og rediger det: navn <b>Wrapped</b>, og lim inn koden som adresse.<br>
-          <span class="small"><b>iPhone (Safari):</b> Del-knappen → <b>Legg til bokmerke</b> → Arkiver. Så <b>Bokmerker</b> (boka) → <b>Rediger</b> → trykk på bokmerket.<br>
-          <b>Android (Chrome):</b> <b>⋮ → ☆</b>, så <b>Rediger</b>.</span></li>
-        <li>Gå til <b>sporty.no</b>, logg inn og åpne <b>Min side</b>.</li>
-        <li>Trykk på adressefeltet, skriv <b>Wrapped</b> og trykk på bokmerket i lista. Trykk så <b>Åpne min Wrapped</b>.</li>
+        <li>Lagre denne siden som bokmerke i Chrome: <b>meny (⋯ eller ⋮) → Legg til i bokmerker</b>.</li>
+        <li>Rediger bokmerket: <b>meny → Bokmerker</b>, hold inne bokmerket og velg <b>Rediger</b>. Gi det navnet <b>Wrapped</b>, slett adressen og lim inn koden. Adressen skal starte med <b>javascript:</b>.</li>
+        <li>Gå til <b>sporty.no</b> i Chrome, logg inn og åpne <b>Min side</b>.</li>
+        <li>Åpne bokmerket <b>Wrapped</b> fra <b>meny → Bokmerker</b>, og trykk <b>Åpne min Wrapped</b>.<br>
+          <span class="small">Skjer det ingenting? Trykk på adressefeltet, skriv <b>Wrapped</b> og trykk på bokmerket med stjerne i lista.</span></li>
       </ol>
       <p class="small">Bokmerket lager du bare én gang.</p>
     </div>
     <p class="small">🔒 Alt skjer i din egen nettleser. Dataene sendes direkte hit i den delen av adressen som aldri sendes til noen server, og fjernes fra adressefeltet med en gang. Ingenting lagres.</p>
     <details><summary>Se koden bokmerket kjører</summary><pre id="bmsrc"></pre></details>
-    <details><summary>iPhone: bruk en snarvei i stedet (valgfritt)</summary>
-      <p class="small" id="ios-install">Raskeste vei: <a class="bm" id="shortcut-link" href="#">Hent snarveien «Treningsår Wrapped»</a>, og slå på <b>Innstillinger → Apper → Snarveier → Avansert → Tillat kjøring av skript</b>. Da kjører du den fra Del-knappen på sporty.no.</p>
-      <p class="small">Eller lag den selv:</p>
-      <ol class="small">
-        <li>Åpne <b>Snarveier</b> → <b>+</b> → gi den navnet <b>Treningsår Wrapped</b>.</li>
-        <li>Trykk <b>ⓘ</b> → slå på <b>Vis i Del-ark</b>, og velg bare <b>Safari-nettsider</b> som input.</li>
-        <li>Legg til handlingen <b>Kjør JavaScript på nettside</b>, og lim inn koden under.</li>
-        <li>Legg til handlingen <b>Åpne URL-er</b> med <b>JavaScript-resultat</b> som input.</li>
-      </ol>
-      <button class="ghost" id="copy-sc">Kopier snarvei-koden</button>
-    </details>
   </section>
 
   <section class="card" id="s-paste">
@@ -171,17 +161,14 @@ __MUSIC__
 const WHOO = false;   // crowd 'whooo' on instructor + streak slides; off until a recorded sample is added
 const BOOKMARKLET_SRC = __BM_SRC__;
 const PHOTOS = __PHOTOS__;
-const SHORTCUT_URL = '';   // iCloud link to the shared iPhone Shortcut, once it exists
 const APP_URL = location.origin + location.pathname;
-const codeFor = (mode) => BOOKMARKLET_SRC.replace('__APP_URL__', APP_URL).replace('__MODE__', mode);
-const BM_URL = 'javascript:' + encodeURIComponent(codeFor('bookmarklet'));
-document.getElementById('bmsrc').textContent = codeFor('bookmarklet');
+const BM_CODE = BOOKMARKLET_SRC.replace('__APP_URL__', APP_URL);
+const BM_URL = 'javascript:' + encodeURIComponent(BM_CODE);
+document.getElementById('bmsrc').textContent = BM_CODE;
 document.getElementById('bm').href = BM_URL;
 document.getElementById('bm').onclick = (e) => { e.preventDefault(); alertBox('Dra knappen opp i bokmerkelinjen i stedet for å klikke den her.'); };
 const copyBtn = (id, text) => { const b = document.getElementById(id); b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = 'Kopiert ✓'; } catch (e) { b.textContent = 'Kunne ikke kopiere – merk koden over manuelt'; } }; };
-copyBtn('copy-bm', BM_URL); copyBtn('copy-sc', codeFor('shortcut'));
-if (SHORTCUT_URL) document.getElementById('shortcut-link').href = SHORTCUT_URL;
-else document.getElementById('ios-install').remove();
+copyBtn('copy-bm', BM_URL);
 // tabs: preselect from the device
 const isMobile = /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
 const showTab = (k) => { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === k)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === k)); };
@@ -698,9 +685,8 @@ $('rec').onclick = () => {
 };
 async function readHandoff() {
   const h = location.hash;
-  if (!h.startsWith('#d=') && !h.startsWith('#e=')) return;
+  if (!h.startsWith('#d=')) return;
   history.replaceState(null, '', location.pathname + location.search);   // keep the data out of the address bar and history
-  if (h.startsWith('#e=')) { $('err').textContent = decodeURIComponent(h.slice(3)); $('s-paste').scrollIntoView(); return; }
   try {
     const p = h.slice(3), kind = p[0], b = p.slice(1).replace(/-/g, '+').replace(/_/g, '/');
     const bytes = Uint8Array.from(atob(b + '==='.slice((b.length + 3) % 4)), c => c.charCodeAt(0));
