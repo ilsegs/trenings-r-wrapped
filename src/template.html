@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treningsår Wrapped – for Sporty-medlemmer</title>
+<style>
+@font-face{font-family:AX;src:url(__FONT_I__) format("woff2");font-weight:900;font-stretch:125%;font-style:normal}
+@font-face{font-family:AB;src:url(__FONT_N__) format("woff2");font-weight:700;font-stretch:100%}
+@font-face{font-family:AM;src:url(__FONT_N__) format("woff2");font-weight:500;font-stretch:100%}
+:root{--red:#e4002b;--bg:#0a0a0a;--card:#161616;--line:#2c2c2c;--grey:#9a9a9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 AM,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+h1{font:900 clamp(40px,9vw,72px)/1 AX;margin:0 0 6px;letter-spacing:-.5px}
+h1 span{color:var(--red)}
+h2{font:900 26px/1.2 AX;margin:0 0 12px}
+.tag{display:inline-block;font:700 13px AB;color:var(--grey);border:1px solid var(--line);border-radius:99px;padding:3px 12px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
+.card.red{border-left:6px solid var(--red)}
+ol{padding-left:22px;margin:0}
+li{margin:8px 0}
+.bm{display:inline-block;background:var(--red);color:#fff;font:700 17px AB;text-decoration:none;padding:12px 20px;border-radius:12px;cursor:grab;margin:6px 0}
+textarea{width:100%;height:110px;background:#0f0f0f;color:#ddd;border:1px solid var(--line);border-radius:12px;padding:12px;font:13px ui-monospace,monospace}
+button{font:700 16px AB;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:var(--red);color:#fff;margin:8px 8px 0 0}
+button.ghost{background:transparent;border:1px solid #555}
+button:disabled{opacity:.5;cursor:default}
+.small{color:var(--grey);font-size:14px}
+.err{color:#ff6b6b;font-weight:700;margin-top:8px}
+table{width:100%;border-collapse:collapse}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{color:var(--grey);text-align:right;white-space:nowrap}
+select,input.other{width:100%;margin-top:4px;background:#0f0f0f;color:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:16px AM}
+#stage{display:flex;justify-content:center}
+canvas{width:min(100%,360px);aspect-ratio:9/16;border-radius:18px;border:1px solid var(--line);background:#000}
+details summary{cursor:pointer;color:var(--grey)}
+pre{white-space:pre-wrap;word-break:break-all;font:12px ui-monospace,monospace;color:#bbb;max-height:260px;overflow:auto}
+.hidden{display:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.tab{background:transparent;border:1px solid #555;margin:0;padding:8px 14px}
+.tab.on{background:var(--red);border-color:var(--red)}
+.pane{display:none}.pane.on{display:block}
+label.opt{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
+label.opt input{margin-right:8px;transform:scale(1.2)}
+.hint{color:var(--grey);font-size:13px;margin-top:4px}
+#pngs a{display:inline-block;margin:6px 8px 0 0;color:#fff}
+footer{color:var(--grey);font-size:13px;margin-top:40px}
+</style>
+</head>
+<body>
+<main>
+  <h1>TRENINGSÅR <span>WRAPPED</span></h1>
+  <div class="tag">For Sporty-medlemmer · uoffisiell · laget med dine egne data</div>
+  <p class="small"><a href="#info" style="color:#fff">Slik funker det, og hvorfor vi ikke ser dataene dine ↓</a></p>
+
+  <section class="card red" id="s-howto">
+    <h2>1. Hent dataene dine</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" data-tab="pc" role="tab">💻 PC</button>
+      <button class="tab" data-tab="mobile" role="tab">📱 Mobil (iPhone og Android)</button>
+    </div>
+    <div class="pane" data-pane="pc">
+      <ol>
+        <li>Dra den røde knappen opp i bokmerkelinjen:<br><a class="bm" id="bm" href="#">Lag min Wrapped</a></li>
+        <li>Logg inn på <b>sporty.no</b> og gå til <b>Min side</b>.</li>
+        <li>Klikk bokmerket, og trykk <b>Åpne min Wrapped</b>. Denne siden åpnes med dataene dine.</li>
+      </ol>
+    </div>
+    <div class="pane" data-pane="mobile">
+      <ol>
+        <li><button class="ghost" id="copy-bm">Kopier bokmerke-koden</button></li>
+        <li>Lagre et bokmerke for en hvilken som helst side, og rediger det: navn <b>Wrapped</b>, og lim inn koden som adresse.<br>
+          <span class="small"><b>iPhone (Safari):</b> Del-knappen → <b>Legg til bokmerke</b> → Arkiver. Så <b>Bokmerker</b> (boka) → <b>Rediger</b> → trykk på bokmerket.<br>
+          <b>Android (Chrome):</b> <b>⋮ → ☆</b>, så <b>Rediger</b>.</span></li>
+        <li>Gå til <b>sporty.no</b>, logg inn og åpne <b>Min side</b>.</li>
+        <li>Trykk på adressefeltet, skriv <b>Wrapped</b> og trykk på bokmerket i lista. Trykk så <b>Åpne min Wrapped</b>.</li>
+      </ol>
+      <p class="small">Bokmerket lager du bare én gang.</p>
+    </div>
+    <p class="small">🔒 Alt skjer i din egen nettleser. Dataene sendes direkte hit i den delen av adressen som aldri sendes til noen server, og fjernes fra adressefeltet med en gang. Ingenting lagres.</p>
+    <details><summary>Se koden bokmerket kjører</summary><pre id="bmsrc"></pre></details>
+    <details><summary>iPhone: bruk en snarvei i stedet (valgfritt)</summary>
+      <p class="small" id="ios-install">Raskeste vei: <a class="bm" id="shortcut-link" href="#">Hent snarveien «Treningsår Wrapped»</a>, og slå på <b>Innstillinger → Apper → Snarveier → Avansert → Tillat kjøring av skript</b>. Da kjører du den fra Del-knappen på sporty.no.</p>
+      <p class="small">Eller lag den selv:</p>
+      <ol class="small">
+        <li>Åpne <b>Snarveier</b> → <b>+</b> → gi den navnet <b>Treningsår Wrapped</b>.</li>
+        <li>Trykk <b>ⓘ</b> → slå på <b>Vis i Del-ark</b>, og velg bare <b>Safari-nettsider</b> som input.</li>
+        <li>Legg til handlingen <b>Kjør JavaScript på nettside</b>, og lim inn koden under.</li>
+        <li>Legg til handlingen <b>Åpne URL-er</b> med <b>JavaScript-resultat</b> som input.</li>
+      </ol>
+      <button class="ghost" id="copy-sc">Kopier snarvei-koden</button>
+    </details>
+  </section>
+
+  <section class="card" id="s-paste">
+    <h2>2. Lim inn</h2>
+    <textarea id="paste" placeholder="Lim inn dataene fra bokmerket her …"></textarea>
+    <div>
+      <button id="go">Lag min Wrapped</button>
+      <button class="ghost" id="demo">Prøv med eksempeldata</button>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card hidden" id="s-instr">
+    <h2>3. Hvem underviser timene dine?</h2>
+    <p class="small">Sporty lagrer ikke hvem som underviste timene du har vært på. Forslagene under er basert på hvem som underviser timen <b>på dagene og tidene du pleier å gå</b>, ifølge dagens timeplan. Velg fra lista, skriv inn et navn, eller la stå «vet ikke».</p>
+    <table id="itab"></table>
+    <h2 style="margin-top:26px">4. Hva skal være med?</h2>
+    <p class="small">Alltid med: intro, antall økter, måned for måned, lengste streak og avslutning.</p>
+    <div id="optlist"></div>
+    <p class="small">📍🕐 viser hvor eller når du pleier å trene. Skal du poste offentlig, kan det være lurt å skru dem av.</p>
+    <label class="opt"><input type="checkbox" id="opt-music" checked> 🎵 Med musikk <span class="small">(original beat laget i nettleseren, tilpasset slidene dine)</span></label>
+    <div><button id="make">Lag videoen</button></div>
+  </section>
+
+  <section class="card hidden" id="s-video">
+    <h2>5. Din Wrapped</h2>
+    <div id="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <div style="text-align:center">
+      <button id="play">▶ Spill av</button>
+      <button id="rec">⬇ Last ned video</button>
+      <button class="ghost" id="png">Last ned bilder</button>
+    </div>
+    <p class="small" id="recinfo" style="text-align:center"></p>
+    <div id="pngs" style="text-align:center"></div>
+    <p class="small">Tips: uten musikk kan du legge på en trending lyd i TikTok eller Instagram. Det gir ofte bedre rekkevidde.</p>
+  </section>
+
+  <section class="card" id="info">
+    <h2>Slik funker det</h2>
+    <p><b>Kort fortalt:</b> Alt skjer i din egen nettleser. Treningsdataene dine sendes ikke til oss, lagres ikke og deles ikke med noen.</p>
+    <details open><summary><b>Hva bokmerket gjør, steg for steg</b></summary>
+      <ol>
+        <li>Det kjører på sporty.no mens du er logget inn, akkurat som når du selv åpner treningshistorikken din.</li>
+        <li>Det leser <b>treningshistorikken din for i år</b> (navn på timen, tidspunkt og senter), den samme informasjonen du ser i appen.</li>
+        <li>Det leser <b>den offentlige timeplanen</b> for de neste fire ukene på sentrene du har trent på, for å foreslå instruktører og varighet på timene.</li>
+        <li>Det pakker dette sammen og åpner denne siden med dataene i delen av adressen etter <b>#</b>. Den delen sendes aldri til noen server, og siden fjerner den fra adressefeltet med en gang. Du kan også velge <b>Kopier data</b> og lime inn selv.</li>
+      </ol>
+      <p class="small">Bokmerket bare <b>leser</b>. Det booker ikke, avbestiller ikke og endrer ingenting på kontoen din. Koden kan du lese i boksen «Se koden bokmerket kjører» over.</p>
+    </details>
+    <details><summary><b>Hva skjer med dataene på denne siden?</b></summary>
+      <ul>
+        <li>Statistikken regnes ut av JavaScript i nettleseren din.</li>
+        <li>Videoen tegnes og tas opp i nettleseren din. Musikken lages også der, med kode, så det finnes ingen lydfil.</li>
+        <li>Det finnes ingen server, database, innlogging, informasjonskapsler eller analyseverktøy.</li>
+        <li>Lukker du fanen, er alt borte.</li>
+      </ul>
+    </details>
+    <details><summary><b>Personvern</b></summary>
+      <p>Vi behandler ingen personopplysninger om deg: dataene dine forlater aldri enheten din. Den eneste som ser noe, er vertstjenesten Netlify, som (som for alle nettsider) får IP-adressen din når siden lastes.</p>
+      <p>Instruktørnavn kommer fra Sportys offentlige timeplan og vises bare i din egen Wrapped. Vil du dele videoen, er det lurt å tenke over at den viser hvor og når du trener. Du kan skru av de slidene.</p>
+    </details>
+    <details><summary><b>Åpen kildekode</b></summary>
+      <p>All koden er åpen på <a href="https://github.com/ilsegs/trenings-r-wrapped" style="color:#fff">GitHub</a>. Den inneholder bare logikk, design, ikoner og stockbilder, <b>ingen</b> navn på medlemmer, instruktører eller treningshistorikk. Alt slikt hentes direkte fra din egen konto når du kjører bokmerket.</p>
+    </details>
+    <details><summary><b>Begrensninger</b></summary>
+      <ul>
+        <li>Sporty lagrer ikke hvem som underviste timene du har vært på, så instruktørene er forslag basert på dagens timeplan. Du bekrefter dem selv.</li>
+        <li>Egentrening har bare innsjekkingstid, ikke hvor lenge du trente.</li>
+        <li>Sporty kan endre systemet sitt når som helst, og da kan bokmerket slutte å virke.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>Treningsår Wrapped er et uoffisielt hobbyprosjekt og er ikke laget av eller tilknyttet Sporty Norge eller BRP Systems. Klassebilder: AI-generert (Google Gemini). Font: Archivo (SIL Open Font License). Musikk: original, generert i nettleseren.</footer>
+</main>
+
+<script>
+__MUSIC__
+const WHOO = false;   // crowd 'whooo' on instructor + streak slides; off until a recorded sample is added
+const BOOKMARKLET_SRC = __BM_SRC__;
+const PHOTOS = __PHOTOS__;
+const SHORTCUT_URL = '';   // iCloud link to the shared iPhone Shortcut, once it exists
+const APP_URL = location.origin + location.pathname;
+const codeFor = (mode) => BOOKMARKLET_SRC.replace('__APP_URL__', APP_URL).replace('__MODE__', mode);
+const BM_URL = 'javascript:' + encodeURIComponent(codeFor('bookmarklet'));
+document.getElementById('bmsrc').textContent = codeFor('bookmarklet');
+document.getElementById('bm').href = BM_URL;
+document.getElementById('bm').onclick = (e) => { e.preventDefault(); alertBox('Dra knappen opp i bokmerkelinjen i stedet for å klikke den her.'); };
+const copyBtn = (id, text) => { const b = document.getElementById(id); b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = 'Kopiert ✓'; } catch (e) { b.textContent = 'Kunne ikke kopiere – merk koden over manuelt'; } }; };
+copyBtn('copy-bm', BM_URL); copyBtn('copy-sc', codeFor('shortcut'));
+if (SHORTCUT_URL) document.getElementById('shortcut-link').href = SHORTCUT_URL;
+else document.getElementById('ios-install').remove();
+// tabs: preselect from the device
+const isMobile = /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
+const showTab = (k) => { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === k)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === k)); };
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
+showTab(isMobile ? 'mobile' : 'pc');
+function alertBox(t){ document.getElementById('err').textContent = t; }
+
+/* ---------- data ---------- */
+const TZ = 'Europe/Oslo';
+const MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const DAYS = {Mon:'mandag',Tue:'tirsdag',Wed:'onsdag',Thu:'torsdag',Fri:'fredag',Sat:'lørdag',Sun:'søndag'};
+const fmt = (o) => new Intl.DateTimeFormat('en-GB', Object.assign({timeZone: TZ}, o));
+const fMonth = fmt({month:'numeric'}), fDay = fmt({weekday:'short'}),
+      fHM = fmt({hour:'2-digit', minute:'2-digit', hourCycle:'h23'}), fDate = fmt({day:'numeric', month:'numeric', year:'numeric'});
+const base = (s) => (s || '').replace(/[™®]/g, '').replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, '').replace(/\([^)]*\)/g, '').replace(/\s+-\s+.*$/, '')
+  .replace(/^[\s\-–]+/, '').replace(/[\s\-–]+$/, '').replace(/\s+/g, ' ').trim().toUpperCase()
+  .replace(/^HAPPENING SAL$/, 'HAPPENING');
+const display = (b) => b;
+const isOpenGym = (b) => b === 'TRENING' || b === 'EGENTRENING';
+const count = (arr, key) => { const m = new Map(); arr.forEach(x => { const k = key(x); m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+
+// class name -> photo category, checked against the class names at all 109 Sporty centres (Dec 2026).
+// Order matters: the first match wins (e.g. GODT VOKSEN SYKKEL is senior, SYKKEL INTERVALL is cycling).
+const CATS = [
+  ['senior', /GODT VOKSEN|SENIOR|ZUMBA GOLD|LAVTERSKEL/], ['parent', /MOR OG BARN|FAR OG BARN|FORELDRE OG BARN|BARSEL|BABY/],
+  ['swim', /SVØMM|AQUA|BADING/], ['cycle', /SYKKEL|RPM|SPINN|CYCLE|WATT/], ['run', /LØP|MØLLE|^RO |\bRO$|HYROX|HARDROX/],
+  ['dancefit', /BODYJAM|ZUMBA|SHAPES|LES MILLS DANCE|DANCEAEROBIC|DANCESTEP|JUMPING/], ['dance', /DANCE|DANS|HIP ?HOP|STREET/],
+  ['heavy', /PUMP HEAVY|STRENGTH DEVELOPMENT|RÅSTERK/],
+  ['hiit', /HIIT|TABATA|GRIT|INTERVALL|HARDHAUSEN|CROSS|X-FIT|WOD|BOOST|BASISBALL (RAW|ATHLETIC)/],
+  ['step', /STEP/], ['strength', /PUMP|STYRKE|STERK|KETTLEBELL|SIRKEL|BARBELL|SLYNGE|STRIKK|FUNCTIONAL/],
+  ['combat', /COMBAT|BOKS|KICK|MMA/], ['cardio', /PULS|ATTACK|AEROBIC|CARDIO/],
+  ['core', /CORE|MAGE|RUMPE|ABS/], ['mobility', /MOBILITET|STRETCH|TØY|MOBILITY|SKULDER|NAKKE|RYGG|FYSIO|SOMA/],
+  ['mind', /YOGA|BALANCE|PILATES|NIDRA/],
+];
+const ICON = {dancefit: 'spark', dance: 'note', heavy: 'dumbbell', hiit: 'bolt', strength: 'dumbbell', combat: 'bolt', step: 'pulse', cardio: 'pulse',
+  core: 'target', cycle: 'wheel', run: 'pulse', swim: 'wave', mobility: 'wave', mind: 'wave', senior: 'dumbbell', parent: 'dot', gym: 'dumbbell'};
+const catOf = (b) => { for (const [c, re] of CATS) if (re.test(b)) return c; return 'other'; };
+
+let DATA = null, STATS = null;
+
+function parse(text) {
+  let j;
+  try { j = JSON.parse(text.trim()); } catch (e) { throw new Error('Det du limte inn er ikke gyldige data. Prøv bokmerket på nytt og trykk «Kopier».'); }
+  if (!j || j.app !== 'sporty-wrapped' || !Array.isArray(j.w)) throw new Error('Fant ikke Sporty Wrapped-data i teksten.');
+  if (!j.w.length) throw new Error('Ingen økter funnet for i år.');
+  return j;
+}
+
+function compute(d) {
+  const w = d.w.map(x => { const t = new Date(x.t); return {b: base(x.n), raw: x.n, t, bu: x.b || 'Ukjent senter', m: +fMonth.format(t), day: fDay.format(t)}; });
+  const classes = w.filter(x => !isOpenGym(x.b));
+  const open = w.length - classes.length;
+  // timetable info
+  const tt = (d.tt || []).map(c => { const s0 = new Date(c.s); return {b: base(c.n), min: (new Date(c.e) - s0) / 60000, i: c.i || [], slot: fDay.format(s0) + '|' + fHM.format(s0)}; });
+  const dur = {}, instrByClass = {}, allInstr = new Set();
+  tt.forEach(c => {
+    (dur[c.b] = dur[c.b] || []).push(c.min);
+    const m = (instrByClass[c.b] = instrByClass[c.b] || new Map());
+    c.i.forEach(n => { m.set(n, (m.get(n) || 0) + 1); allInstr.add(n); });
+  });
+  let minutes = 0;
+  classes.forEach(x => { const a = dur[x.b]; minutes += a ? a.reduce((s, v) => s + v, 0) / a.length : 55; });
+  const byClass = count(classes, x => x.b);
+  const byBU = count(w, x => x.bu);
+  const toM = +fMonth.format(new Date(d.to));
+  const months = []; for (let m = 1; m <= toM; m++) months.push([m, w.filter(x => x.m === m).length]);
+  const toDay = +new Intl.DateTimeFormat('en-GB', {timeZone: TZ, day: 'numeric'}).format(new Date(d.to));
+  const full = months.length > 1 && toDay < 28 ? months.slice(0, -1) : months;  // skip the month still in progress
+  const mx = Math.max(...full.map(x => x[1])), mn = Math.min(...full.map(x => x[1]));
+  // fixed times: group classes only (scheduled start), one per weekday, top 3
+  const slotCount = count(classes, x => x.day + '|' + fHM.format(x.t));
+  const usedDays = new Set(), slots = [];
+  for (const [k, n] of slotCount) { const d0 = k.split('|')[0]; if (usedDays.has(d0)) continue; usedDays.add(d0); slots.push([k, n]); if (slots.length === 3) break; }
+  // open gym: time of day, favourite session, earliest check-in
+  const ymd = fmt({year: 'numeric', month: '2-digit', day: '2-digit'});
+  const fLong = new Intl.DateTimeFormat('nb-NO', {timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long'});
+  const mins = (x) => { const s0 = fHM.format(x.t); return +s0.slice(0, 2) * 60 + +s0.slice(3); };
+  const og = w.filter(x => isOpenGym(x.b));
+  const PARTS = [['Morgen', 'før 10', 0, 600], ['Formiddag', '10–12', 600, 720], ['Ettermiddag', '12–17', 720, 1020], ['Kveld', 'etter 17', 1020, 1440]];
+  const parts = PARTS.map(([l, r, a, b]) => [l, r, og.filter(x => mins(x) >= a && mins(x) < b).length]);
+  const VERDICT = {Morgen: 'MORGENFUGL', Formiddag: 'FORMIDDAGSTRENER', Ettermiddag: 'ETTERMIDDAGSTRENER', Kveld: 'KVELDSMENNESKE'};
+  let ogFav = null;
+  if (og.length) {
+    const [fd, fn] = count(og, x => x.day)[0], arr = og.filter(x => x.day === fd).map(mins).sort((a, b) => a - b);
+    const med = Math.round(arr[Math.floor((arr.length - 1) / 2)] / 30) * 30, p = (n) => String(n).padStart(2, '0');
+    ogFav = [fd, fn, p(Math.floor(med / 60) % 24) + ':' + p(med % 60)];
+  }
+  // longest run of consecutive weeks (Monday-based) with at least one session
+  const wkStart = (t0) => { const [dd, mm, yy] = ymd.format(t0).split('/'); const x = new Date(Date.UTC(+yy, +mm - 1, +dd)); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.getTime(); };
+  const weeks = [...new Set(w.map(x => wkStart(x.t)))].sort((a, b) => a - b);
+  let streak = [0, 0, 0], run = 0, runStart = 0, prevW = null;
+  weeks.forEach(k => { if (prevW !== null && Math.round((k - prevW) / 864e5) === 7) run++; else { run = 1; runStart = k; } if (run > streak[0]) streak = [run, runStart, k]; prevW = k; });
+  const fMon = new Intl.DateTimeFormat('nb-NO', {timeZone: 'UTC', month: 'long'});
+  // instructor suggestions: who teaches this class on the days/times this user goes
+  // visits in the last 90 days count three times, so a class that moved to a new time follows its current teacher
+  const userSlots = {}, recentFrom = new Date(d.to).getTime() - 90 * 864e5;
+  classes.forEach(x => { const m = (userSlots[x.b] = userSlots[x.b] || new Map()), k = x.day + '|' + fHM.format(x.t); m.set(k, (m.get(k) || 0) + (x.t.getTime() >= recentFrom ? 3 : 1)); });
+  const suggest = {}, teachers = {};
+  byClass.forEach(([b]) => {
+    const sc = new Map(), why = {};
+    tt.filter(c => c.b === b).forEach(c => c.i.forEach(n => {
+      const hit = (userSlots[b] && userSlots[b].get(c.slot)) || 0;
+      sc.set(n, (sc.get(n) || 0) + hit + 0.05);
+      if (hit && (!why[n] || hit > why[n][1])) why[n] = [c.slot, hit];
+    }));
+    suggest[b] = [...sc.entries()].sort((a, c) => c[1] - a[1]).map(([n, v]) => ({n, why: why[n] ? why[n][0] : null}));
+    teachers[b] = [...sc.keys()].sort((a, c) => a.localeCompare(c, 'nb'));
+  });
+  // longest run of consecutive days
+  const days = [...new Set(w.map(x => { const [dd, mm, yy] = ymd.format(x.t).split('/'); return Date.UTC(+yy, +mm - 1, +dd); }))].sort((a, b) => a - b);
+  let dayStreak = 0, dr = 0, pd = null;
+  days.forEach(k => { dr = pd !== null && k - pd === 864e5 ? dr + 1 : 1; dayStreak = Math.max(dayStreak, dr); pd = k; });
+  // earliest or latest: whichever is the more remarkable
+  const src = og.length ? og : classes, lbl = og.length ? 'innsjekking' : 'økt';
+  let eStat = null;
+  if (src.length) {
+    const early0 = src.slice().sort((a, b) => mins(a) - mins(b))[0];   // centres are open 05–23
+    const lateM = mins, late0 = src.slice().sort((a, b) => mins(b) - mins(a))[0];
+    const eScore = early0 ? 480 - mins(early0) : -1e9, lScore = late0 ? lateM(late0) - 1200 : -1e9;
+    if (lScore > eScore && lScore > 0) {
+      const m = lateM(late0); eStat = [fHM.format(late0.t), fLong.format(late0.t), 'Seneste ' + lbl, m >= 1320 ? 'Nattugle.' : m >= 1260 ? 'Kveldsøkt-ekspert.' : 'Sent, men i gang.'];
+    } else if (eScore > 0) {
+      const m = mins(early0); eStat = [fHM.format(early0.t), fLong.format(early0.t), 'Tidligste ' + lbl, m < 360 ? 'Mens byen sover.' : m < 420 ? 'Respekt.' : 'Morgenfugl-energi.'];
+    }
+  }
+  const f = new Date(d.from), t = new Date(d.to);
+  return {
+    total: w.length, classes: classes.length, open, hours: Math.round(minutes / 60), byClass, suggest,
+    instrOptions: (b) => teachers[b] || [],
+    bu: byBU[0], buTotal: w.length, months, mx, mn,
+    busiest: full.filter(x => x[1] === mx).map(x => MONTHS[x[0] - 1]), quietest: full.filter(x => x[1] === mn).map(x => MONTHS[x[0] - 1]), fullN: full.length,
+    slots, og: og.length, parts, verdict: og.length ? VERDICT[parts.slice().sort((a, b) => b[2] - a[2])[0][0]] : '', ogFav,
+    early: eStat, dayStreak,
+    streak: [streak[0], fMon.format(new Date(Math.max(streak[1], days[0]))), fMon.format(new Date(Math.min(streak[2] + 6 * 864e5, days[days.length - 1])))],
+    range: '1. januar – ' + new Intl.DateTimeFormat('nb-NO', {timeZone: TZ, day: 'numeric', month: 'long'}).format(t),
+    year: +new Intl.DateTimeFormat('en-GB', {timeZone: TZ, year: 'numeric'}).format(f),
+    instructors: [],
+  };
+}
+
+/* ---------- UI flow ---------- */
+const $ = (id) => document.getElementById(id);
+function start(text) {
+  $('err').textContent = '';
+  try { DATA = parse(text); STATS = compute(DATA); } catch (e) { $('err').textContent = e.message; return; }
+  const tab = $('itab'); tab.innerHTML = '';
+  STATS.byClass.forEach(([b, n], idx) => {
+    const tr = document.createElement('tr');
+    if (idx >= 10) tr.className = 'more hidden';
+    const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const sug = STATS.suggest[b] || [], top = sug[0];
+    const opts = STATS.instrOptions(b).map(o => `<option value="${esc(o)}"${top && o === top.n ? ' selected' : ''}>${esc(o)}</option>`).join('');
+    const hint = top ? (top.why ? `Forslag: ${esc(top.n)}, underviser ${DAYS[top.why.split('|')[0]]}er ${top.why.split('|')[1]}` : `Forslag: ${esc(top.n)}, underviser timen nå`) + (sug.length > 1 ? ` · ellers: ${sug.slice(1, 3).map(x => esc(x.n)).join(', ')}` : '') : 'Timen står ikke i timeplanen de neste fire ukene. Velg «Annen …» og skriv inn navnet, eller la stå «Vet ikke».';
+    tr.innerHTML = `<td><b>${esc(display(b))}</b></td><td class="n">${n}×</td><td><select data-b="${esc(b)}">${opts}<option value=""${top ? '' : ' selected'}>Vet ikke</option><option value="__other">Annen …</option></select><input class="other hidden" placeholder="Skriv navnet"><div class="hint">${hint}</div></td>`;
+    const sel = tr.querySelector('select'), other = tr.querySelector('input.other');
+    sel.onchange = () => { other.classList.toggle('hidden', sel.value !== '__other'); if (sel.value === '__other') other.focus(); };
+    tab.append(tr);
+  });
+  if (STATS.byClass.length > 10) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="3"><button class="ghost" id="showmore">Vis ${STATS.byClass.length - 10} timer til</button></td>`;
+    tab.append(tr);
+    $('showmore').onclick = () => { document.querySelectorAll('tr.more').forEach(r => r.classList.remove('hidden')); tr.remove(); };
+  }
+  const OPTS = [['hours', 'Timer med gruppetrening', STATS.classes > 0], ['classes', 'Favoritt-gruppetimer', STATS.byClass.length > 0],
+    ['instructors', 'Favoritt-instruktører', STATS.byClass.length > 0], ['place', '📍 Treningssenteret ditt', true],
+    ['bird', 'Morgenfugl eller kveldsmenneske (egentrening)', STATS.og >= 3], ['early', '🕐 ' + (STATS.early ? STATS.early[2] : 'Tidligste innsjekking'), !!STATS.early],
+    ['times', '🕐 Dine faste tider', STATS.slots.length > 0]];
+  $('optlist').innerHTML = OPTS.map(([k, l, ok]) => `<label class="opt"${ok ? '' : ' style="opacity:.45"'}><input type="checkbox" data-k="${k}" ${ok ? 'checked' : 'disabled'}> ${l}${ok ? '' : ' <span class="small">(ingen data)</span>'}</label>`).join('');
+  $('s-instr').classList.remove('hidden');
+  $('s-instr').scrollIntoView({behavior: 'smooth'});
+}
+function buildInstructors() {
+  const m = new Map();
+  document.querySelectorAll('#itab select').forEach(sel => {
+    const name = (sel.value === '__other' ? sel.parentNode.querySelector('input.other').value : sel.value).trim();
+    if (!name || /^vet ikke$/i.test(name)) return;
+    const n = STATS.byClass.find(x => x[0] === sel.dataset.b)[1];
+    m.set(name, (m.get(name) || 0) + n);
+  });
+  STATS.instructors = [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+async function showVideo() {
+  $('s-video').classList.remove('hidden');
+  await Promise.all(['900 100px AX', '700 100px AB', '500 100px AM'].map(f => document.fonts.load(f)));
+  await Promise.all(Object.values(IMGS).map(im => im.decode().catch(() => {})));
+  buildScenes(); drawAt(sceneEnd(0) - 0.3); $('s-video').scrollIntoView({behavior: 'smooth'});
+}
+$('go').onclick = () => start($('paste').value);
+$('make').onclick = () => { OPT = {}; document.querySelectorAll('#optlist input').forEach(i => OPT[i.dataset.k] = i.checked); buildInstructors(); showVideo(); };
+$('demo').onclick = () => { $('paste').value = JSON.stringify(demoData()); start($('paste').value); };
+
+function demoData() {
+  const y = new Date().getFullYear(), w = [], tt = [];
+  // class, weekday, hour, minute, probability, centre
+  const plan = [['-DANCE', 'Tue', 18, 0, 0.8, 'A'], ['-DANCE', 'Thu', 18, 0, 0.7, 'A'], ['-LES MILLS BODYPUMP™', 'Mon', 17, 0, 0.5, 'A'], ['-YOGA', 'Sun', 10, 0, 0.4, 'B'],
+    ['Trening', 'Sat', 7, 40, 0.6, 'A'], ['Trening', 'Wed', 21, 50, 0.3, 'B'], ['-PULS "SVART TRØYE"', 'Sat', 9, 30, 0.3, 'A']];
+  const dIdx = {Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6}, BU = {A: ['Sporty Eksempelby - Sentrum', 1], B: ['Sporty Eksempelby - Havna', 2]};
+  const now = new Date();
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let d = new Date(y, 0, 1); d < now; d.setDate(d.getDate() + 1)) {
+    plan.forEach(([n, day, h, mi, p, c]) => { if (d.getDay() === dIdx[day] && rnd() < p) { const t = new Date(d); t.setHours(h, mi + (n === 'Trening' ? Math.floor(rnd() * 25) : 0), 0, 0); w.push({n, t: t.toISOString(), b: BU[c][0], bi: BU[c][1]}); } });
+  }
+  // upcoming timetable: same class taught by different people on different days
+  const next = (day, h, mi) => { const t = new Date(now); t.setDate(t.getDate() + ((dIdx[day] - t.getDay() + 7) % 7 || 7)); t.setHours(h, mi, 0, 0); return t; };
+  [['-DANCE', 'Tue', 18, 0, 'Kari Nordmann', 60, 1], ['-DANCE', 'Thu', 18, 0, 'Kari Nordmann', 60, 1], ['-DANCE', 'Fri', 17, 0, 'Per Hansen', 60, 1],
+   ['-LES MILLS BODYPUMP™', 'Mon', 17, 0, 'Ola Nordmann', 55, 1], ['-LES MILLS BODYPUMP™', 'Wed', 18, 0, 'Lise Berg', 55, 1],
+   ['-YOGA', 'Sun', 10, 0, 'Anne Hansen', 60, 2], ['-PULS', 'Sat', 9, 30, 'Kari Nordmann', 45, 1], ['-PULS', 'Tue', 7, 0, 'Lise Berg', 45, 1]]
+    .forEach(([n, day, h, mi, i, len, b]) => { const s0 = next(day, h, mi); tt.push({n, s: s0.toISOString(), e: new Date(s0.getTime() + len * 60000).toISOString(), b, i: [i]}); });
+  return {app: 'sporty-wrapped', v: 1, from: new Date(y, 0, 1).toISOString(), to: now.toISOString(), w, tt};
+}
+
+/* ---------- drawing ---------- */
+const W = 1080, H = 1920, BG = '#0a0a0a', RED = '#e4002b', WHITE = '#ffffff', GREY = '#8c8c8c', DARK = '#2d2d2d';
+const cv = $('cv'), ctx = cv.getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const prog = (t, s, d = 0.5) => ease((t - s) / d);
+const F = {black: 'AX', bold: 'AB', med: 'AM'};
+function setFont(w, size) { ctx.font = `${Math.round(size)}px ${F[w]}`; }
+function fitSize(w, size, s, maxw) { setFont(w, size); while (ctx.measureText(s).width > maxw && size > 18) { size *= 0.95; setFont(w, size); } return size; }
+function txt(x, y, s, w, size, color, a = 1, align = 'center', maxw = W - 150) {
+  if (a <= 0) return;
+  fitSize(w, size, s, maxw);
+  ctx.globalAlpha = a; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y + (1 - a) * 60); ctx.globalAlpha = 1;
+}
+function rrect(x, y, w, h, r, fill, stroke, lw) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+const countup = (t, s, d, target) => Math.round(target * ease((t - s) / d));
+const ganger = (n) => n === 1 ? 'gang' : 'ganger';
+
+function icon(kind, x, y, sz, col) {
+  const c = (u, v) => [x + u * sz, y + v * sz];
+  ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = Math.max(6, sz * 0.08); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const poly = (pts) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...c(...p)) : ctx.moveTo(...c(...p))); };
+  if (kind === 'note') {
+    [[0.2, 0.71], [0.6, 0.65]].forEach(([u, v]) => { ctx.beginPath(); ctx.ellipse(...c(u, v), sz * 0.12, sz * 0.09, -0.3, 0, Math.PI * 2); ctx.fill(); });
+    poly([[0.31, 0.7], [0.31, 0.2]]); ctx.stroke(); poly([[0.71, 0.64], [0.71, 0.14]]); ctx.stroke();
+    poly([[0.31, 0.2], [0.71, 0.14], [0.71, 0.28], [0.31, 0.34]]); ctx.closePath(); ctx.fill();
+  } else if (kind === 'pulse') {
+    poly([[0.06, 0.55], [0.3, 0.55], [0.4, 0.28], [0.54, 0.82], [0.64, 0.45], [0.7, 0.55], [0.94, 0.55]]); ctx.stroke();
+  } else if (kind === 'spark') {
+    [[0.42, 0.54, 0.36], [0.78, 0.22, 0.15]].forEach(([u, v, r]) => { poly([[u, v - r], [u + r * 0.25, v - r * 0.25], [u + r, v], [u + r * 0.25, v + r * 0.25], [u, v + r], [u - r * 0.25, v + r * 0.25], [u - r, v], [u - r * 0.25, v - r * 0.25]]); ctx.closePath(); ctx.fill(); });
+  } else if (kind === 'dumbbell') {
+    poly([[0.22, 0.5], [0.78, 0.5]]); ctx.stroke();
+    [[0.1, 0.3], [0.72, 0.3]].forEach(([u, v]) => { ctx.beginPath(); ctx.roundRect(...c(u, v), sz * 0.18, sz * 0.4, sz * 0.05); ctx.fill(); });
+  } else if (kind === 'bolt') {
+    poly([[0.58, 0.05], [0.22, 0.56], [0.48, 0.56], [0.4, 0.95], [0.78, 0.42], [0.52, 0.42]]); ctx.closePath(); ctx.fill();
+  } else if (kind === 'target') {
+    [0.42, 0.26, 0.1].forEach((r, i) => { ctx.beginPath(); ctx.arc(...c(0.5, 0.5), sz * r, 0, Math.PI * 2); i === 2 ? ctx.fill() : ctx.stroke(); });
+  } else if (kind === 'wheel') {
+    ctx.beginPath(); ctx.arc(...c(0.5, 0.5), sz * 0.4, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; poly([[0.5 + 0.4 * Math.cos(a), 0.5 + 0.4 * Math.sin(a)], [0.5 - 0.4 * Math.cos(a), 0.5 - 0.4 * Math.sin(a)]]); ctx.stroke(); }
+  } else if (kind === 'wave') {
+    for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let i = 0; i <= 20; i++) { const u = 0.08 + i * 0.042, v = 0.4 + k * 0.24 + Math.sin(i / 20 * Math.PI * 2) * 0.1; i ? ctx.lineTo(...c(u, v)) : ctx.moveTo(...c(u, v)); } ctx.stroke(); }
+  } else {
+    ctx.beginPath(); ctx.arc(...c(0.5, 0.5), sz * 0.3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+const IMGS = {}; Object.entries(PHOTOS).forEach(([k, src]) => { const im = new Image(); im.src = src; IMGS[k] = im; });
+
+function ranking(t, title, rows, unit, mode) {
+  txt(W / 2, 420, title[0], 'bold', 64, WHITE, prog(t, 0.2));
+  txt(W / 2, 510, title[1], 'black', 100, RED, prog(t, 0.35));
+  const mx = rows.length ? rows[0][1] : 1;
+  rows.slice(0, 3).forEach(([name, n, cat], i) => {
+    const st = 0.9 + i * 0.45, a = prog(t, st); if (a <= 0) return;
+    const y = 760 + i * 330 + (1 - a) * 60, ring = i === 0 ? RED : WHITE;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = ring; setFont('black', 115); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), 40, y);
+    const sz = 200, px = 165, py = y - sz / 2;
+    if (mode === 'class') {
+      rrect(px - 6, py - 6, sz + 12, sz + 12, 46, ring);
+      const im = IMGS[cat];
+      if (im && im.complete) {
+        ctx.save(); ctx.beginPath(); ctx.roundRect(px, py, sz, sz, 40); ctx.clip(); ctx.drawImage(im, px, py, sz, sz); ctx.restore();
+        const bs = 78, bx = px + sz - bs + 18, by = py + sz - bs + 18;
+        ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(bx + bs / 2, by + bs / 2, bs / 2 + 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(bx + bs / 2, by + bs / 2, bs / 2, 0, Math.PI * 2); ctx.fill();
+        icon(ICON[cat] || 'dot', bx + 14, by + 14, bs - 28, i === 0 ? WHITE : BG);
+      } else {
+        rrect(px, py, sz, sz, 40, '#1c1c1c');
+        icon(ICON[cat] || 'dot', px + 30, py + 30, sz - 60, ring);
+      }
+    } else {
+      ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(px + sz / 2, py + sz / 2, sz / 2 + 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1c1c1c'; ctx.beginPath(); ctx.arc(px + sz / 2, py + sz / 2, sz / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ring; setFont('black', 110); ctx.textAlign = 'center'; ctx.fillText(name[0].toUpperCase(), px + sz / 2, py + sz / 2 + 4);
+    }
+    const L = 410, bw = W - L - 90;
+    ctx.fillStyle = WHITE; fitSize('black', 56, name, W - L - 80); ctx.textAlign = 'left'; ctx.fillText(name, L, y - 55);
+    rrect(L, y + 10, bw, 36, 18, DARK);
+    const g = bw * (n / mx) * ease((t - st - 0.2) / 0.9); if (g > 36) rrect(L, y + 10, g, 36, 18, ring);
+    ctx.fillStyle = GREY; setFont('bold', 48); ctx.fillText(countup(t, st + 0.2, 0.9, n) + ' ' + unit, L, y + 100);
+    ctx.globalAlpha = 1;
+  });
+}
+
+let SCENES = [], TOTAL = 0, OPT = {place: true, times: true};
+function buildScenes() {
+  const S = STATS; SCENES = [];
+  const add = (d, beats, fn, oh = false) => SCENES.push([beats * BEAT, fn, d, oh]);
+  add(4.5, 8, t => {
+    txt(W / 2, 640, 'TRENINGSÅR', 'black', 170, WHITE, prog(t, 0.2)); txt(W / 2, 830, 'WRAPPED', 'black', 170, RED, prog(t, 0.45));
+    const a = prog(t, 0.9); if (a > 0) { ctx.fillStyle = RED; ctx.fillRect(W / 2 - 260 * a, 960, 520 * a, 12); }
+    txt(W / 2, 1140, String(S.year), 'black', 260, WHITE, prog(t, 1.1));
+    txt(W / 2, 1340, 'Mitt treningsår', 'bold', 64, WHITE, prog(t, 1.6)); txt(W / 2, 1430, S.range, 'med', 46, GREY, prog(t, 1.9));
+  });
+  add(5, 8, t => {
+    txt(W / 2, 560, 'I år har du trent', 'bold', 72, WHITE, prog(t, 0.2));
+    txt(W / 2, 860, String(countup(t, 0.6, 1.8, S.total)), 'black', 420, RED, prog(t, 0.6));
+    txt(W / 2, 1120, 'ganger', 'black', 110, WHITE, prog(t, 1.0));
+    [[S.classes, 'gruppetimer'], [S.open, 'egentreninger']].filter(x => x[0] > 0).forEach(([n, lab], i) => {
+      const a = prog(t, 2.4 + i * 0.3); if (a <= 0) return;
+      const y = 1330 + i * 170 + (1 - a) * 60; ctx.globalAlpha = a;
+      rrect(170, y, W - 340, 130, 65, null, RED, 5);
+      ctx.fillStyle = WHITE; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      setFont('black', 72); ctx.fillText(String(n), 240, y + 65); setFont('bold', 56); ctx.fillText(lab, 440, y + 65);
+      ctx.globalAlpha = 1;
+    });
+  });
+  if (OPT.hours && S.classes > 0) add(4.5, 8, t => {
+    txt(W / 2, 600, 'Det blir rundt', 'bold', 72, WHITE, prog(t, 0.2));
+    txt(W / 2, 900, String(countup(t, 0.5, 1.8, S.hours)), 'black', 440, RED, prog(t, 0.5));
+    txt(W / 2, 1170, 'timer', 'black', 120, WHITE, prog(t, 0.9)); txt(W / 2, 1290, 'med gruppetrening', 'bold', 64, WHITE, prog(t, 1.1));
+    if (S.open) txt(W / 2, 1460, `+ ${S.open} egentreninger på toppen`, 'med', 48, GREY, prog(t, 2.2));
+  });
+  if (OPT.classes && S.byClass.length) add(5, 12, t => ranking(t, ['Dine favoritt-', 'GRUPPETIMER'], S.byClass.slice(0, 3).map(([b, n]) => [display(b), n, catOf(b)]), 'ganger', 'class'));
+  if (OPT.instructors && S.instructors.length) add(5, 12, t => ranking(t, ['Dine favoritt-', 'INSTRUKTØRER'], S.instructors.slice(0, 3).map(([n, c]) => [n, c]), 'gruppetimer', 'person'), true);
+  if (OPT.place) add(4.5, 8, t => {
+    const [bu, n] = S.bu, frac0 = n / S.buTotal;
+    txt(W / 2, 470, 'Ditt andre hjem', 'bold', 72, WHITE, prog(t, 0.2));
+    const cx = W / 2, cy = 930, r = 300, a = prog(t, 0.4);
+    if (a > 0) {
+      ctx.globalAlpha = a; ctx.lineWidth = 40; ctx.strokeStyle = DARK; ctx.beginPath(); ctx.arc(cx, cy, r - 20, 0, Math.PI * 2); ctx.stroke();
+      const fr = frac0 * ease((t - 0.6) / 1.6);
+      if (fr > 0) { ctx.strokeStyle = RED; ctx.beginPath(); ctx.arc(cx, cy, r - 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fr); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      txt(cx, cy - 20, Math.round(100 * fr) + '%', 'black', 170, WHITE, a, 'center', 2 * r - 120); txt(cx, cy + 105, 'av besøkene', 'bold', 44, GREY, a);
+    }
+    const parts = bu.split(/\s+-\s+/);
+    if (parts.length > 1) { txt(W / 2, 1370, parts[0], 'bold', 60, WHITE, prog(t, 1.8)); txt(W / 2, 1480, parts.slice(1).join(' ').toUpperCase(), 'black', 130, RED, prog(t, 2.0)); }
+    else txt(W / 2, 1440, bu.toUpperCase(), 'black', 110, RED, prog(t, 2.0));
+    txt(W / 2, 1610, `${n} av ${S.buTotal} besøk`, 'med', 48, GREY, prog(t, 2.4));
+  });
+  add(5.5, 12, t => {
+    txt(W / 2, 380, 'Måned for måned', 'black', 96, WHITE, prog(t, 0.2));
+    const base0 = 1180, top = 560, x0 = 80, x1 = W - 80, bw = (x1 - x0) / S.months.length, a0 = prog(t, 0.4);
+    ctx.globalAlpha = a0; ctx.fillStyle = DARK; ctx.fillRect(x0, base0, x1 - x0, 4); ctx.globalAlpha = 1;
+    S.months.forEach(([m, n], i) => {
+      const st = 0.5 + i * 0.07, g = ease((t - st) / 0.8), h = (base0 - top) * (n / Math.max(1, S.mx)) * g, x = x0 + i * bw;
+      const col = i >= S.fullN ? DARK : (n === S.mx ? RED : (n === S.mn ? GREY : WHITE));
+      if (h > 2) rrect(x + bw * 0.16, base0 - h, bw * 0.68, h, 10, col);
+      ctx.globalAlpha = a0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (g > 0.05) { ctx.fillStyle = WHITE; setFont('bold', 36); ctx.fillText(String(countup(t, st, 0.8, n)), x + bw / 2, base0 - h - 34); }
+      ctx.fillStyle = GREY; setFont('bold', 44); ctx.fillText(MONTHS[m - 1][0].toUpperCase(), x + bw / 2, base0 + 50); ctx.globalAlpha = 1;
+    });
+    const cap = (a) => { const s = a.join(' og '); return s[0].toUpperCase() + s.slice(1); };
+    [[S.busiest, S.mx, 'Travlest', RED, 2.0, 1360], [S.quietest, S.mn, 'Roligst', GREY, 2.5, 1560]].forEach(([ms, n, lab, col, st, y0]) => {
+      const a = prog(t, st); if (a <= 0) return; const y = y0 + (1 - a) * 60; ctx.globalAlpha = a;
+      ctx.fillStyle = col; ctx.fillRect(90, y, 14, 140);
+      ctx.textAlign = 'left'; ctx.fillStyle = GREY; setFont('bold', 44); ctx.fillText(lab, 140, y + 30);
+      const s = `${cap(ms)} · ${n} ${ganger(n)}`; ctx.fillStyle = WHITE; fitSize('black', 60, s, W - 230); ctx.fillText(s, 140, y + 100); ctx.globalAlpha = 1;
+    });
+  });
+  if (OPT.times && S.slots.length) add(5, 12, t => {
+    txt(W / 2, 470, 'Dine faste', 'bold', 72, WHITE, prog(t, 0.2));
+    txt(W / 2, 570, 'TIDER', 'black', 100, RED, prog(t, 0.35));
+    S.slots.forEach(([k, n], i) => {
+      const [d, hm] = k.split('|'), st = 0.9 + i * 0.45, a = prog(t, st); if (a <= 0) return;
+      const y = 840 + i * 280 + (1 - a) * 60, col = i === 0 ? RED : WHITE; ctx.globalAlpha = a;
+      rrect(90, y - 110, W - 180, 220, 40, '#161616', col, 5);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE;
+      const day = DAYS[d][0].toUpperCase() + DAYS[d].slice(1);
+      fitSize('black', 76, day, 430); ctx.fillText(day, 150, y - 30);
+      ctx.fillStyle = col; fitSize('black', 76, hm, 330); ctx.textAlign = 'right'; ctx.fillText(hm, W - 150, y - 30);
+      ctx.textAlign = 'left'; ctx.fillStyle = GREY; setFont('bold', 44); ctx.fillText(countup(t, st, 0.9, n) + ' ' + ganger(n), 150, y + 55);
+      ctx.globalAlpha = 1;
+    });
+  });
+  if (OPT.bird && S.og >= 3) add(5.5, 12, t => {
+    txt(W / 2, 380, 'På egentrening er du en', 'bold', 64, WHITE, prog(t, 0.2));
+    txt(W / 2, 500, S.verdict, 'black', 130, RED, prog(t, 0.45));
+    const mx = Math.max(1, ...S.parts.map(p => p[2])), top = S.parts.slice().sort((a, b) => b[2] - a[2])[0][0];
+    S.parts.forEach(([lab, rng, n], i) => {
+      const st = 0.9 + i * 0.25, a = prog(t, st); if (a <= 0) return;
+      const y = 700 + i * 170 + (1 - a) * 40, col = lab === top ? RED : WHITE; ctx.globalAlpha = a;
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = WHITE; setFont('black', 54); ctx.fillText(lab, 90, y);
+      ctx.textAlign = 'right'; ctx.fillStyle = col; ctx.fillText(String(countup(t, st, 0.9, n)), W - 90, y);
+      rrect(90, y + 45, W - 180, 30, 15, DARK);
+      const bw = (W - 180) * (n / mx) * ease((t - st - 0.1) / 0.9); if (bw > 30) rrect(90, y + 45, bw, 30, 15, col);
+      ctx.textAlign = 'left'; ctx.fillStyle = GREY; setFont('bold', 36); ctx.fillText(rng, 90, y + 105);
+      ctx.globalAlpha = 1;
+    });
+    const a = prog(t, 2.3);
+    if (a > 0 && S.ogFav) {
+      const y = 1450 + (1 - a) * 60; ctx.globalAlpha = a;
+      rrect(90, y, W - 180, 220, 40, '#161616', RED, 5);
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = GREY; setFont('bold', 44); ctx.fillText('Favorittøkta di', 150, y + 60);
+      const day = DAYS[S.ogFav[0]][0].toUpperCase() + DAYS[S.ogFav[0]].slice(1);
+      ctx.fillStyle = WHITE; fitSize('black', 64, day, 380); ctx.fillText(day, 150, y + 145);
+      ctx.textAlign = 'right'; ctx.fillStyle = RED; setFont('black', 64); ctx.fillText('ca. ' + S.ogFav[2], W - 150, y + 145);
+      ctx.globalAlpha = 1;
+    }
+  });
+  if (OPT.early && S.early) add(4.5, 8, t => {
+    txt(W / 2, 560, S.early[2], 'bold', 72, WHITE, prog(t, 0.2));
+    txt(W / 2, 860, S.early[0], 'black', 330, RED, prog(t, 0.6));
+    txt(W / 2, 1100, S.early[1], 'black', 90, WHITE, prog(t, 1.2));
+    txt(W / 2, 1260, S.early[3], 'bold', 64, GREY, prog(t, 2.0));
+  });
+  const useDays = S.dayStreak >= 7 && S.dayStreak > S.streak[0];
+  if (S.streak[0] >= 2 || useDays) add(4.5, 8, t => {
+    const big = useDays ? S.dayStreak : S.streak[0];
+    txt(W / 2, 560, 'Lengste streak', 'bold', 72, WHITE, prog(t, 0.2));
+    txt(W / 2, 860, String(countup(t, 0.6, 1.6, big)), 'black', 440, RED, prog(t, 0.6));
+    txt(W / 2, 1120, useDays ? 'dager på rad' : 'uker på rad', 'black', 110, WHITE, prog(t, 1.0));
+    txt(W / 2, 1270, useDays ? 'med trening hver eneste dag' : 'med trening hver eneste uke', 'bold', 56, WHITE, prog(t, 1.6));
+    if (!useDays) txt(W / 2, 1360, S.streak[1] === S.streak[2] ? `i ${S.streak[1]}` : `fra ${S.streak[1]} til ${S.streak[2]}`, 'med', 48, GREY, prog(t, 1.9));
+    const badge = useDays ? (S.streak[0] >= 2 ? `+ ${S.streak[0]} uker på rad med minst én økt` : '') : (S.dayStreak >= 3 ? `+ ${S.dayStreak} dager på rad som rekord` : '');
+    if (badge) {
+      const a = prog(t, 2.4); if (a > 0) { const y = 1500 + (1 - a) * 60; ctx.globalAlpha = a; rrect(130, y, W - 260, 130, 65, null, RED, 5);
+        ctx.fillStyle = WHITE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitSize('bold', 48, badge, W - 340); ctx.fillText(badge, W / 2, y + 65); ctx.globalAlpha = 1; }
+    }
+  }, true);
+  add(4.5, 12, t => {
+    txt(W / 2, 700, 'Takk for', 'bold', 90, WHITE, prog(t, 0.2)); txt(W / 2, 900, String(S.year), 'black', 300, RED, prog(t, 0.45));
+    const a = prog(t, 1.0); if (a > 0) { ctx.fillStyle = WHITE; ctx.fillRect(W / 2 - 260 * a, 1070, 520 * a, 12); }
+    txt(W / 2, 1230, `Vi ses i ${S.year + 1}!`, 'black', 100, WHITE, prog(t, 1.3)); txt(W / 2, 1360, '#TreningsårWrapped', 'bold', 52, GREY, prog(t, 1.8));
+  });
+  TOTAL = SCENES.reduce((s, x) => s + x[0], 0);
+}
+
+function chrome(idx, t, dur) {
+  const n = SCENES.length, gap = 10, x0 = 50, seg = (W - 2 * x0 - gap * (n - 1)) / n;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (seg + gap); rrect(x, 60, seg, 8, 4, DARK);
+    const f = i < idx ? 1 : (i === idx ? clamp(t / dur) : 0); if (f > 0) rrect(x, 60, Math.max(8, seg * f), 8, 4, WHITE);
+  }
+  ctx.fillStyle = RED; ctx.fillRect(0, 130, 14, 200); ctx.fillRect(W - 14, H - 330, 14, 200);
+  ctx.globalAlpha = 1; ctx.fillStyle = GREY; setFont('bold', 30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(`TRENINGSÅR WRAPPED ${STATS.year} · UOFFISIELL`, W / 2, H - 90);
+}
+function drawAt(T) {
+  let idx = 0, acc = 0;
+  while (idx < SCENES.length - 1 && T >= acc + SCENES[idx][0]) { acc += SCENES[idx][0]; idx++; }
+  const [dur, fn] = SCENES[idx], t = T - acc;
+  ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  fn(t * SCENES[idx][2] / dur); chrome(idx, t, dur);
+  const FADE = 0.25; let k = 1;
+  if (idx > 0) k = Math.min(k, clamp(t / FADE));
+  if (idx < SCENES.length - 1) k = Math.min(k, clamp((dur - t) / FADE));
+  if (k < 1) { ctx.globalAlpha = 1 - k; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+}
+function sceneEnd(i) { return SCENES.slice(0, i + 1).reduce((s, x) => s + x[0], 0); }
+
+async function saveFile(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+  return 'saved';
+}
+let playing = null, AC = null, OUT = null, MUSIC = null;
+function stopAudio() { if (MUSIC) { MUSIC.stop(); MUSIC = null; } if (OUT) { try { OUT.disconnect(); } catch (e) {} OUT = null; } }
+async function play(onEnd, recDest) {
+  if (playing) cancelAnimationFrame(playing);
+  stopAudio();
+  const music = $('opt-music').checked;
+  let clock;
+  if (music) {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    await AC.resume();
+    OUT = AC.createGain(); OUT.connect(AC.destination); if (recDest) OUT.connect(recDest);
+    const t0 = AC.currentTime + 0.12;
+    MUSIC = buildMusic(AC, OUT, t0, SCENES.map(x => Math.round(x[0] / BEAT)), WHOO ? SCENES.map((x, i) => x[3] ? i : -1).filter(i => i >= 0) : []);
+    clock = () => AC.currentTime - t0;
+  } else { const t0 = performance.now(); clock = () => (performance.now() - t0) / 1000; }
+  const step = () => {
+    const T = Math.max(0, clock());
+    if (T >= TOTAL) { drawAt(TOTAL - 0.001); playing = null; setTimeout(stopAudio, 400); onEnd && onEnd(); return; }
+    drawAt(T); playing = requestAnimationFrame(step);
+  };
+  step();
+}
+$('play').onclick = () => play();
+$('rec').onclick = () => {
+  if (!window.MediaRecorder || !cv.captureStream) { $('recinfo').textContent = 'Nettleseren din støtter ikke videoopptak. Prøv Chrome på PC, eller last ned bildene.'; return; }
+  const music = $('opt-music').checked;
+  const types = music ? ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const type = types.find(x => MediaRecorder.isTypeSupported(x)) || '';
+  let dest = null;
+  if (music) { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); dest = AC.createMediaStreamDestination(); }
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...(dest ? dest.stream.getAudioTracks() : [])]);
+  const rec = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 8e6}), chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const blob = new Blob(chunks, {type: type || 'video/webm'}), mp4 = type.includes('mp4');
+    const name = 'sporty-wrapped-' + STATS.year + (mp4 ? '.mp4' : '.webm');
+    $('recinfo').textContent = 'Videoen er klar.';
+    const b = document.createElement('button'); b.textContent = '💾 Lagre ' + name;
+    b.onclick = async () => {
+      const r = await saveFile(name, blob);
+      $('recinfo').textContent = r === 'declined' ? 'Lagring avbrutt. Trykk på knappen igjen.' :
+        (mp4 ? 'Lagret!' : 'Lagret som .webm. TikTok og Instagram vil helst ha .mp4, så bruk Chrome på PC for mp4.');
+    };
+    $('recinfo').append(document.createElement('br'), b);
+    $('rec').disabled = false;
+  };
+  $('rec').disabled = true; $('recinfo').textContent = `Tar opp … (${Math.round(TOTAL)} sekunder, la fanen være åpen)`;
+  rec.start(); play(() => setTimeout(() => rec.stop(), 300), dest);
+};
+async function readHandoff() {
+  const h = location.hash;
+  if (!h.startsWith('#d=') && !h.startsWith('#e=')) return;
+  history.replaceState(null, '', location.pathname + location.search);   // keep the data out of the address bar and history
+  if (h.startsWith('#e=')) { $('err').textContent = decodeURIComponent(h.slice(3)); $('s-paste').scrollIntoView(); return; }
+  try {
+    const p = h.slice(3), kind = p[0], b = p.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(b + '==='.slice((b.length + 3) % 4)), c => c.charCodeAt(0));
+    const text = kind === 'z' ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(bytes);
+    $('paste').value = text; start(text);
+  } catch (e) { $('err').textContent = 'Klarte ikke å lese dataene. Prøv igjen, eller bruk «Kopier data» og lim inn.'; }
+}
+$('png').onclick = () => {
+  const box = $('pngs'); box.innerHTML = '';
+  SCENES.forEach((s, i) => {
+    drawAt(sceneEnd(i) - 0.3);
+    const url = cv.toDataURL('image/png');
+    const b = document.createElement('button'); b.className = 'ghost'; b.textContent = `Bilde ${i + 1}`;
+    b.onclick = async () => { const blob = await (await fetch(url)).blob(); await saveFile(`sporty-wrapped-${i + 1}.png`, blob); };
+    box.append(b);
+  });
+  drawAt(sceneEnd(0) - 0.3);
+};
+readHandoff();
+</script>
+</body>
+</html>
