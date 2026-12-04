@@ -71,10 +71,10 @@ footer{color:var(--grey);font-size:13px;margin-top:40px}
       <ol>
         <li><button class="ghost" id="copy-bm">Kopier bokmerke-koden</button></li>
         <li>Lagre denne siden som bokmerke i Chrome: <b>meny (⋯ eller ⋮) → Legg til i bokmerker</b>.</li>
-        <li>Rediger bokmerket: <b>meny → Bokmerker</b>, hold inne bokmerket og velg <b>Rediger</b>. Gi det navnet <b>Wrapped</b>, slett adressen og lim inn koden. Adressen skal starte med <b>javascript:</b>.</li>
+        <li>Rediger bokmerket: <b>meny → Bokmerker</b>, hold inne bokmerket og velg <b>Rediger</b>. Slett adressen og lim inn koden. Navnet kan stå som det er. Adressen skal starte med <b>javascript:</b>.</li>
         <li>Gå til <b>sporty.no</b> i Chrome, logg inn og åpne <b>Min side</b>.</li>
-        <li>Åpne bokmerket <b>Wrapped</b> fra <b>meny → Bokmerker</b>, og trykk <b>Åpne min Wrapped</b>.<br>
-          <span class="small">Skjer det ingenting? Trykk på adressefeltet, skriv <b>Wrapped</b> og trykk på bokmerket med stjerne i lista.</span></li>
+        <li>Åpne bokmerket <b>Treningsår Wrapped</b> fra <b>meny → Bokmerker</b>, og trykk <b>Åpne min Wrapped</b>.<br>
+          <span class="small">Skjer det ingenting? Trykk på adressefeltet, skriv <b>Treningsår</b> og trykk på bokmerket med stjerne i lista.</span></li>
       </ol>
       <p class="small">Bokmerket lager du bare én gang.</p>
     </div>
@@ -799,7 +799,16 @@ function drawAt(T) {
 }
 function sceneEnd(i) { return SCENES.slice(0, i + 1).reduce((s, x) => s + x[0], 0); }
 
+const IS_PHONE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
 async function saveFile(name, blob) {
+  // phones: the share sheet has «Lagre video»; a download link often does nothing there
+  if (IS_PHONE && window.File && navigator.canShare) {
+    const file = new File([blob], name, {type: blob.type});
+    if (navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file]}); return 'saved'; }
+      catch (e) { if (e.name === 'AbortError') return 'declined'; }
+    }
+  }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
   return 'saved';
 }
@@ -828,29 +837,46 @@ async function play(onEnd, recDest) {
 $('play').onclick = () => play();
 $('rec').onclick = () => {
   if (!window.MediaRecorder || !cv.captureStream) { $('recinfo').textContent = 'Nettleseren din støtter ikke videoopptak. Prøv Chrome på PC, eller last ned bildene.'; return; }
-  const music = $('opt-music').checked;
-  const types = music ? ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
-  const type = types.find(x => MediaRecorder.isTypeSupported(x)) || '';
-  let dest = null;
-  if (music) { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); dest = AC.createMediaStreamDestination(); }
-  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...(dest ? dest.stream.getAudioTracks() : [])]);
-  const rec = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 8e6}), chunks = [];
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  rec.onstop = () => {
-    const blob = new Blob(chunks, {type: type || 'video/webm'}), mp4 = type.includes('mp4');
-    const name = 'sporty-wrapped-' + STATS.year + (mp4 ? '.mp4' : '.webm');
-    $('recinfo').textContent = 'Videoen er klar.';
-    const b = document.createElement('button'); b.textContent = '💾 Lagre ' + name;
-    b.onclick = async () => {
-      const r = await saveFile(name, blob);
-      $('recinfo').textContent = r === 'declined' ? 'Lagring avbrutt. Trykk på knappen igjen.' :
-        (mp4 ? 'Lagret!' : 'Lagret som .webm. TikTok og Instagram vil helst ha .mp4, så bruk Chrome på PC for mp4.');
-    };
-    $('recinfo').append(document.createElement('br'), b);
+  const fail = (e) => {
+    $('recinfo').textContent = 'Opptaket stoppet (' + ((e && (e.name || e.message)) || 'ukjent feil') + '). Last ned bildene i stedet, eller prøv Chrome på PC.';
     $('rec').disabled = false;
   };
-  $('rec').disabled = true; $('recinfo').textContent = `Tar opp … (${Math.round(TOTAL)} sekunder, la fanen være åpen)`;
-  rec.start(); play(() => setTimeout(() => rec.stop(), 300), dest);
+  try {
+    const music = $('opt-music').checked;
+    const types = music ? ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    const type = types.find(x => MediaRecorder.isTypeSupported(x)) || '';
+    let dest = null;
+    if (music) { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); dest = AC.createMediaStreamDestination(); }
+    const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...(dest ? dest.stream.getAudioTracks() : [])]);
+    const rec = new MediaRecorder(stream, type ? {mimeType: type, videoBitsPerSecond: 8e6} : {videoBitsPerSecond: 8e6}), chunks = [];
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      if (!chunks.length) return fail({name: 'ingen data'});
+      const mime = type || rec.mimeType || chunks[0].type || 'video/mp4', mp4 = mime.includes('mp4');
+      const blob = new Blob(chunks, {type: mime});
+      const name = 'sporty-wrapped-' + STATS.year + (mp4 ? '.mp4' : '.webm');
+      $('recinfo').textContent = 'Videoen er klar.';
+      const b = document.createElement('button'); b.textContent = IS_PHONE ? '💾 Lagre videoen' : '💾 Lagre ' + name;
+      b.onclick = async () => {
+        const r = await saveFile(name, blob);
+        $('recinfo').textContent = r === 'declined' ? 'Lagring avbrutt. Trykk på knappen igjen.' :
+          (mp4 ? 'Lagret!' : 'Lagret som .webm. TikTok og Instagram vil helst ha .mp4, så bruk Chrome på PC for mp4.');
+        if (r === 'declined') $('recinfo').append(document.createElement('br'), b);
+      };
+      $('recinfo').append(document.createElement('br'), b);
+      $('rec').disabled = false;
+    };
+    rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+    rec.onstop = finish;
+    rec.onerror = (e) => { done = true; fail(e.error || e); };
+    $('rec').disabled = true; $('recinfo').textContent = `Tar opp … (${Math.round(TOTAL)} sekunder, la fanen være åpen)`;
+    if (IS_PHONE) rec.start(1000); else rec.start();   // phones: hand over data every second, not only at the end
+    play(() => setTimeout(() => {
+      try { rec.stop(); } catch (e) { finish(); }
+      if (IS_PHONE) setTimeout(finish, 5000);   // in case «stop» never fires, use what has been recorded
+    }, 300), dest).catch(fail);
+  } catch (e) { fail(e); }
 };
 async function readHandoff() {
   const h = location.hash;
