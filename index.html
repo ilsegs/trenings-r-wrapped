@@ -105,6 +105,9 @@ footer{color:var(--grey);font-size:13px;margin-top:40px}
     <p class="small">Alltid med: intro, antall økter, måned for måned, lengste streak og avslutning.</p>
     <div id="optlist"></div>
     <p class="small">📍🕐 viser hvor eller når du pleier å trene. Skal du poste offentlig, kan det være lurt å skru dem av.</p>
+    <p class="small" style="margin-top:18px"><b>Tittel på videoen</b></p>
+    <label class="opt"><input type="radio" name="brand" value="sporty" checked> SPORTY WRAPPED</label>
+    <label class="opt"><input type="radio" name="brand" value="trening"> TRENINGSÅR WRAPPED</label>
     <label class="opt"><input type="checkbox" id="opt-music" checked> 🎵 Med musikk <span class="small">(original beat laget i nettleseren, tilpasset slidene dine)</span></label>
     <div><button id="make">Lag videoen</button></div>
   </section>
@@ -532,6 +535,12 @@ async function showVideo() {
   buildScenes(); drawAt(sceneEnd(0) - 0.3); $('s-video').scrollIntoView({behavior: 'smooth'});
 }
 $('go').onclick = () => start($('paste').value);
+// title of the video: «Sporty Wrapped» or «Treningsår Wrapped», chosen in step 4
+function BRAND() {
+  const v = (document.querySelector('input[name=brand]:checked') || {}).value;
+  return v === 'trening' ? {word: 'TRENINGSÅR', tag: '#TreningsårWrapped', file: 'treningsar-wrapped'} : {word: 'SPORTY', tag: '#SportyWrapped', file: 'sporty-wrapped'};
+}
+document.querySelectorAll('input[name=brand]').forEach(r => r.onchange = () => { if (!$('s-video').classList.contains('hidden') && !playing) drawAt(sceneEnd(0) - 0.3); });
 $('make').onclick = () => { OPT = {}; document.querySelectorAll('#optlist input').forEach(i => OPT[i.dataset.k] = i.checked); buildInstructors(); showVideo(); };
 $('demo').onclick = () => { $('paste').value = JSON.stringify(demoData()); start($('paste').value); };
 
@@ -651,7 +660,7 @@ function buildScenes() {
   const S = STATS; SCENES = [];
   const add = (d, beats, fn, oh = false) => SCENES.push([beats * BEAT, fn, d, oh]);
   add(4.5, 8, t => {
-    txt(W / 2, 640, 'TRENINGSÅR', 'black', 170, WHITE, prog(t, 0.2)); txt(W / 2, 830, 'WRAPPED', 'black', 170, RED, prog(t, 0.45));
+    txt(W / 2, 640, BRAND().word, 'black', 170, WHITE, prog(t, 0.2)); txt(W / 2, 830, 'WRAPPED', 'black', 170, RED, prog(t, 0.45));
     const a = prog(t, 0.9); if (a > 0) { ctx.fillStyle = RED; ctx.fillRect(W / 2 - 260 * a, 960, 520 * a, 12); }
     txt(W / 2, 1140, String(S.year), 'black', 260, WHITE, prog(t, 1.1));
     txt(W / 2, 1340, 'Mitt treningsår', 'bold', 64, WHITE, prog(t, 1.6)); txt(W / 2, 1430, S.range, 'med', 46, GREY, prog(t, 1.9));
@@ -776,7 +785,7 @@ function buildScenes() {
   add(4.5, 12, t => {
     txt(W / 2, 700, 'Takk for', 'bold', 90, WHITE, prog(t, 0.2)); txt(W / 2, 900, String(S.year), 'black', 300, RED, prog(t, 0.45));
     const a = prog(t, 1.0); if (a > 0) { ctx.fillStyle = WHITE; ctx.fillRect(W / 2 - 260 * a, 1070, 520 * a, 12); }
-    txt(W / 2, 1230, `Vi ses i ${S.year + 1}!`, 'black', 100, WHITE, prog(t, 1.3)); txt(W / 2, 1360, '#TreningsårWrapped', 'bold', 52, GREY, prog(t, 1.8));
+    txt(W / 2, 1230, `Vi ses i ${S.year + 1}!`, 'black', 100, WHITE, prog(t, 1.3)); txt(W / 2, 1360, BRAND().tag, 'bold', 52, GREY, prog(t, 1.8));
   });
   TOTAL = SCENES.reduce((s, x) => s + x[0], 0);
 }
@@ -789,7 +798,7 @@ function chrome(idx, t, dur) {
   }
   ctx.fillStyle = RED; ctx.fillRect(0, 130, 14, 200); ctx.fillRect(W - 14, H - 330, 14, 200);
   ctx.globalAlpha = 1; ctx.fillStyle = GREY; setFont('bold', 30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(`TRENINGSÅR WRAPPED ${STATS.year} · UOFFISIELL`, W / 2, H - 90);
+  ctx.fillText(`${BRAND().word} WRAPPED ${STATS.year} · UOFFISIELL`, W / 2, H - 90);
 }
 function drawAt(T) {
   let idx = 0, acc = 0;
@@ -860,7 +869,7 @@ $('rec').onclick = () => {
       if (!chunks.length) return fail({name: 'ingen data'});
       const mime = type || rec.mimeType || chunks[0].type || 'video/mp4', mp4 = mime.includes('mp4');
       const blob = new Blob(chunks, {type: mime});
-      const name = 'treningsar-wrapped-' + STATS.year + (mp4 ? '.mp4' : '.webm');
+      const name = BRAND().file + '-' + STATS.year + (mp4 ? '.mp4' : '.webm');
       $('recinfo').textContent = 'Videoen er klar.';
       const b = document.createElement('button'); b.textContent = IS_PHONE ? '💾 Lagre videoen' : '💾 Lagre ' + name;
       b.onclick = async () => {
@@ -900,7 +909,7 @@ $('png').onclick = () => {
     drawAt(sceneEnd(i) - 0.3);
     const url = cv.toDataURL('image/png');
     const b = document.createElement('button'); b.className = 'ghost'; b.textContent = `Bilde ${i + 1}`;
-    b.onclick = async () => { const blob = await (await fetch(url)).blob(); await saveFile(`treningsar-wrapped-${i + 1}.png`, blob); };
+    b.onclick = async () => { const blob = await (await fetch(url)).blob(); await saveFile(`${BRAND().file}-${i + 1}.png`, blob); };
     box.append(b);
   });
   drawAt(sceneEnd(0) - 0.3);
