@@ -40,6 +40,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:12px ui-monospace,monospace;c
 .tab{background:transparent;border:1px solid #555;margin:0;padding:8px 14px}
 .tab.on{background:var(--red);border-color:var(--red)}
 .pane{display:none}.pane.on{display:block}
+.guide{margin:18px 0 4px}.guide p{margin:0 0 8px}.guide video{display:block;width:100%;border-radius:12px;background:#000;border:1px solid #333}.guide.tall video{max-width:330px;margin:0 auto}
 label.opt{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
 label.opt input{margin-right:8px;transform:scale(1.2)}
 .hint{color:var(--grey);font-size:13px;margin-top:4px}
@@ -65,9 +66,11 @@ footer{color:var(--grey);font-size:13px;margin-top:40px}
         <li>Logg inn på <b>sporty.no</b> og gå til <b>Min side</b>.</li>
         <li>Klikk bokmerket, og trykk <b>Åpne min Wrapped</b>. Denne siden åpnes med dataene dine.</li>
       </ol>
+      <div class="guide"><p class="small"><b>Videoguide</b> (45 sek, uten lyd)</p>
+        <video src="video/guide-pc.mp4" poster="video/guide-pc.jpg" controls playsinline preload="none"></video></div>
     </div>
     <div class="pane" data-pane="mobile">
-      <p class="small"><b>Bruk Chrome</b>, også på iPhone. Safari på iPhone stopper bokmerket.</p>
+      <p class="small"><b>Bruk Chrome</b> (testet på iPhone) eller <b>Firefox</b>. Safari på iPhone stopper bokmerket. Andre nettlesere er ikke testet ennå. Prøv gjerne, og si fra til <a href="mailto:ilse@ilse.io" style="color:#fff">ilse@ilse.io</a> om det funker.</p>
       <ol>
         <li><button class="ghost" id="copy-bm">Kopier bokmerke-koden</button></li>
         <li>Lagre denne siden som bokmerke i Chrome: <b>meny (⋯ eller ⋮) → Legg til i bokmerker</b>.</li>
@@ -77,6 +80,8 @@ footer{color:var(--grey);font-size:13px;margin-top:40px}
           <span class="small">Skjer det ingenting? Trykk på adressefeltet, skriv <b>Treningsår</b> og trykk på bokmerket med stjerne i lista.</span></li>
       </ol>
       <p class="small">Bokmerket lager du bare én gang.</p>
+      <div class="guide tall"><p class="small"><b>Videoguide</b> (1 min, uten lyd)</p>
+        <video src="video/guide-mobil.mp4" poster="video/guide-mobil.jpg" controls playsinline preload="none"></video></div>
     </div>
     <p class="small">🔒 Alt skjer i din egen nettleser. Dataene sendes direkte hit i den delen av adressen som aldri sendes til noen server, og fjernes fra adressefeltet med en gang. Ingenting lagres.</p>
     <details><summary>Se koden bokmerket kjører</summary><pre id="bmsrc"></pre></details>
@@ -340,7 +345,7 @@ const copyBtn = (id, text) => { const b = document.getElementById(id); b.onclick
 copyBtn('copy-bm', BM_URL);
 // tabs: preselect from the device
 const isMobile = /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
-const showTab = (k) => { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === k)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === k)); };
+const showTab = (k) => { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === k)); document.querySelectorAll('.pane').forEach(p => { p.classList.toggle('on', p.dataset.pane === k); if (p.dataset.pane !== k) p.querySelectorAll('video').forEach(v => v.pause()); }); };
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
 showTab(isMobile ? 'mobile' : 'pc');
 function alertBox(t){ document.getElementById('err').textContent = t; }
@@ -381,7 +386,7 @@ let DATA = null, STATS = null;
 function parse(text) {
   let j;
   try { j = JSON.parse(text.trim()); } catch (e) { throw new Error('Det du limte inn er ikke gyldige data. Prøv bokmerket på nytt og trykk «Kopier».'); }
-  if (!j || j.app !== 'sporty-wrapped' || !Array.isArray(j.w)) throw new Error('Fant ikke Sporty Wrapped-data i teksten.');
+  if (!j || j.app !== 'sporty-wrapped' || !Array.isArray(j.w)) throw new Error('Fant ikke Treningsår Wrapped-data i teksten.');
   if (!j.w.length) throw new Error('Ingen økter funnet for i år.');
   return j;
 }
@@ -855,7 +860,7 @@ $('rec').onclick = () => {
       if (!chunks.length) return fail({name: 'ingen data'});
       const mime = type || rec.mimeType || chunks[0].type || 'video/mp4', mp4 = mime.includes('mp4');
       const blob = new Blob(chunks, {type: mime});
-      const name = 'sporty-wrapped-' + STATS.year + (mp4 ? '.mp4' : '.webm');
+      const name = 'treningsar-wrapped-' + STATS.year + (mp4 ? '.mp4' : '.webm');
       $('recinfo').textContent = 'Videoen er klar.';
       const b = document.createElement('button'); b.textContent = IS_PHONE ? '💾 Lagre videoen' : '💾 Lagre ' + name;
       b.onclick = async () => {
@@ -895,7 +900,7 @@ $('png').onclick = () => {
     drawAt(sceneEnd(i) - 0.3);
     const url = cv.toDataURL('image/png');
     const b = document.createElement('button'); b.className = 'ghost'; b.textContent = `Bilde ${i + 1}`;
-    b.onclick = async () => { const blob = await (await fetch(url)).blob(); await saveFile(`sporty-wrapped-${i + 1}.png`, blob); };
+    b.onclick = async () => { const blob = await (await fetch(url)).blob(); await saveFile(`treningsar-wrapped-${i + 1}.png`, blob); };
     box.append(b);
   });
   drawAt(sceneEnd(0) - 0.3);

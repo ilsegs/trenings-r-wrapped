@@ -15,7 +15,8 @@ En oppsummering av treningsåret ditt i Spotify Wrapped-stil, laget av dine egne
 1. Et bokmerke kjører på sporty.no mens du er logget inn og **leser** treningshistorikken din for i år, pluss den offentlige timeplanen for sentrene du trener på (brukes til å foreslå instruktører og hvor lange timene er).
 2. Det åpner Wrapped-siden med dataene i delen av adressen etter `#`, som nettlesere aldri sender til serveren. Siden leser dem og fjerner dem fra adressefeltet med en gang. (Du kan også kopiere og lime inn.)
    - **PC:** bokmerke i bokmerkelinjen
-   - **Mobil (iPhone og Android):** bokmerke i Chrome. Safari på iPhone stopper bokmerker med kode.
+   - **Mobil:** bokmerke i Chrome (testet på iPhone) eller Firefox. Safari på iPhone stopper bokmerker med kode.
+   - Videoguider for PC og mobil ligger på siden (`video/`).
 3. Wrapped-siden regner ut statistikken, tegner slidene på et `<canvas>`, lager musikken med Web Audio og tar opp videoen med `MediaRecorder` – alt i nettleseren din.
 
 Det finnes ingen server, database, innlogging, informasjonskapsler eller analyseverktøy. Bokmerket bare leser – det booker, avbestiller eller endrer aldri noe.
@@ -64,7 +65,7 @@ A Spotify-Wrapped-style recap of your training year, made from your own Sporty d
 ### How it works
 
 1. A bookmarklet runs on sporty.no while you are logged in and **reads** your own training history for this year, plus the public timetable for the centres you train at (used to suggest instructors and class lengths).
-2. It opens the Wrapped page with the data in the part of the address after `#`, which browsers never send to the server. The page reads it and removes it from the address bar straight away. (Copy and paste also works.) On PC it is a bookmark in the bookmarks bar; on phones (iPhone and Android) it is a bookmark in Chrome, because Safari on iPhone blocks bookmarklets.
+2. It opens the Wrapped page with the data in the part of the address after `#`, which browsers never send to the server. The page reads it and removes it from the address bar straight away. (Copy and paste also works.) On PC it is a bookmark in the bookmarks bar; on phones it is a bookmark in Chrome (tested on iPhone) or Firefox, because Safari on iPhone blocks bookmarklets. Video guides for PC and phone are in `video/`.
 3. The Wrapped page computes the stats, draws the slides on a `<canvas>`, generates the music with Web Audio and records the video with `MediaRecorder` – all in your browser.
 
 There is no server, database, login, cookies or analytics. The bookmarklet only reads; it never books, cancels or changes anything.
